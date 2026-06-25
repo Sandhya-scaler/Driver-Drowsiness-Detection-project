@@ -6,11 +6,11 @@ from http.server import SimpleHTTPRequestHandler
 from socketserver import TCPServer
 
 # Define the directory containing the web dashboard files
-WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web-ui')
+WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'docs')
 
 class CustomHTTPRequestHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
-        # Serve files specifically from the 'web-ui' folder
+        # Serve files specifically from the 'docs' folder
         super().__init__(*args, directory=WEB_DIR, **kwargs)
 
 def find_free_port(start_port=8000):
@@ -46,7 +46,7 @@ def main():
             print("      GuardianEye - Driver Safety Dashboard       ")
             print("==================================================")
             print(f"  Web UI Server is running at: {url}")
-            print("  Files are being served locally from: /web-ui")
+            print("  Files are being served locally from: /docs")
             print("  Press Ctrl+C to shutdown the server gracefully.")
             print("==================================================")
             
