@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Safety & Drowsiness Detection System</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- MediaPipe CDNs -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/holistic/holistic.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <div class="logo-text">
+                    <h1>GuardianEye</h1>
+                    <span>Driver Safety & Distraction Monitor</span>
+                </div>
+            </div>
+            <div class="header-status">
+                <span class="status-label">Global Status:</span>
+                <span id="global-status-badge" class="badge badge-success">
+                    <span class="pulse-dot"></span>
+                    <span id="global-status-text">SYSTEM READY</span>
+                </span>
+            </div>
+        </header>
+
+        <div class="main-layout">
+            
+            <!-- Left Panel: Configuration & Settings -->
+            <aside class="panel left-panel">
+                <div class="panel-header">
+                    <i class="fa-solid fa-sliders"></i>
+                    <h2>Calibration & Settings</h2>
+                </div>
+                <div class="panel-content">
+                    
+                    <!-- Eye Detection Settings -->
+                    <div class="settings-group">
+                        <h3><i class="fa-regular fa-eye"></i> Eye Monitoring (Drowsiness)</h3>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label for="ear-threshold">EAR Threshold</label>
+                                <span id="ear-threshold-val">0.18</span>
+                            </div>
+                            <input type="range" id="ear-threshold" min="0.10" max="0.30" step="0.01" value="0.18">
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label for="ear-frames">Sleep Frame Limit</label>
+                                <span id="ear-frames-val">70</span>
+                            </div>
+                            <input type="range" id="ear-frames" min="10" max="150" step="5" value="70">
+                        </div>
+                    </div>
+
+                    <!-- Mouth Detection Settings -->
+                    <div class="settings-group">
+                        <h3><i class="fa-regular fa-face-laugh"></i> Mouth Monitoring (Yawning)</h3>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label for="mar-threshold">MAR Threshold</label>
+                                <span id="mar-threshold-val">0.50</span>
+                            </div>
+                            <input type="range" id="mar-threshold" min="0.30" max="0.80" step="0.02" value="0.50">
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label for="mar-frames">Yawn Frame Limit</label>
+                                <span id="mar-frames-val">25</span>
+                            </div>
+                            <input type="range" id="mar-frames" min="5" max="100" step="5" value="25">
+                        </div>
+                    </div>
+
+                    <!-- Head Pose Settings -->
+                    <div class="settings-group">
+                        <h3><i class="fa-solid fa-arrows-up-down-left-right"></i> Head Pose (Looking Away)</h3>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label for="head-x-threshold">Yaw (X) Threshold</label>
+                                <span id="head-x-threshold-val">25</span>
+                            </div>
+                            <input type="range" id="head-x-threshold" min="10" max="60" step="1" value="25">
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label for="head-y-threshold">Pitch (Y) Threshold</label>
+                                <span id="head-y-threshold-val">20</span>
+                            </div>
+                            <input type="range" id="head-y-threshold" min="10" max="50" step="1" value="20">
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label for="head-frames">Look Away Frame Limit</label>
+                                <span id="head-frames-val">90</span>
+                            </div>
+                            <input type="range" id="head-frames" min="10" max="200" step="10" value="90">
+                        </div>
+                    </div>
+
+                    <!-- Distraction/Hand Settings -->
+                    <div class="settings-group">
+                        <h3><i class="fa-solid fa-hand"></i> Hand Proximity (Phone/Eating)</h3>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label for="hand-distance">Distance Threshold</label>
+                                <span id="hand-distance-val">200</span>
+                            </div>
+                            <input type="range" id="hand-distance" min="100" max="350" step="10" value="200">
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label for="hand-frames">Action Frame Limit</label>
+                                <span id="hand-frames-val">70</span>
+                            </div>
+                            <input type="range" id="hand-frames" min="10" max="150" step="5" value="70">
+                        </div>
+                    </div>
+
+                    <!-- System & Alert Controls -->
+                    <div class="settings-group">
+                        <h3><i class="fa-solid fa-bell"></i> Audio Alarm Settings</h3>
+                        <div class="setting-toggle">
+                            <label for="alarm-sound-toggle">Enable Alarm Beep</label>
+                            <input type="checkbox" id="alarm-sound-toggle" checked>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <label for="alarm-volume">Alarm Volume</label>
+                                <span id="alarm-volume-val">80%</span>
+                            </div>
+                            <input type="range" id="alarm-volume" min="0" max="100" step="5" value="80">
+                        </div>
+                    </div>
+
+                    <div class="panel-buttons">
+                        <button id="reset-settings-btn" class="btn btn-secondary">
+                            <i class="fa-solid fa-rotate-left"></i> Reset Defaults
+                        </button>
+                    </div>
+
+                </div>
+            </aside>
+
+            <!-- Center Panel: Large Webcam Feed -->
+            <main class="center-content">
+                <div class="webcam-card">
+                    <div class="card-header">
+                        <div class="header-indicator">
+                            <span id="camera-stream-dot" class="dot dot-offline"></span>
+                            <span id="camera-stream-text">Camera Disconnected</span>
+                        </div>
+                        <div class="header-controls">
+                            <button id="start-camera-btn" class="btn btn-primary">
+                                <i class="fa-solid fa-video"></i> Start Camera
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="video-container">
+                        <video id="webcam-video" autoplay playsinline muted></video>
+                        <canvas id="overlay-canvas"></canvas>
+                        
+                        <!-- Flashing Alert Banners -->
+                        <div id="sleeping-alert-banner" class="alert-banner alert-danger hide">
+                            <i class="fa-solid fa-bed"></i> SLEEPING ALERT!
+                        </div>
+                        <div id="yawning-alert-banner" class="alert-banner alert-warning hide">
+                            <i class="fa-solid fa-face-weary"></i> YAWNING ALERT!
+                        </div>
+                        <div id="looking-away-banner" class="alert-banner alert-warning hide">
+                            <i class="fa-solid fa-eye-slash"></i> LOOKING AWAY ALERT!
+                        </div>
+                        <div id="phone-eating-banner" class="alert-banner alert-danger hide">
+                            <i class="fa-solid fa-mobile-screen-button"></i> USING PHONE / EATING ALERT!
+                        </div>
+
+                        <!-- Initial Loading / Startup Screen -->
+                        <div id="camera-placeholder" class="placeholder-overlay">
+                            <div class="placeholder-content">
+                                <i class="fa-solid fa-camera placeholder-icon"></i>
+                                <h3>Webcam Access Required</h3>
+                                <p>Click "Start Camera" above and authorize browser permission to begin real-time driver monitoring.</p>
+                            </div>
+                        </div>
+
+                        <!-- System loading spinner -->
+                        <div id="model-loader" class="loader-overlay hide">
+                            <div class="loader-spinner"></div>
+                            <p>Loading AI Models...</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Panel: Stats & Activity Logs -->
+            <aside class="panel right-panel">
+                <div class="panel-header">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <h2>Status & Metrics</h2>
+                </div>
+                <div class="panel-content-metrics">
+                    <div class="metrics-grid-sidebar">
+                        
+                        <!-- EAR Metric -->
+                        <div class="metric-card" id="ear-metric-card">
+                            <div class="metric-title">
+                                <span>EAR (Eyes)</span>
+                                <i class="fa-regular fa-eye"></i>
+                            </div>
+                            <div class="metric-value-container">
+                                <span id="ear-value" class="metric-value">0.00</span>
+                                <div class="progress-bar-bg">
+                                    <div id="ear-progress" class="progress-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="metric-status" id="ear-status">Eyes Open</div>
+                        </div>
+
+                        <!-- MAR Metric -->
+                        <div class="metric-card" id="mar-metric-card">
+                            <div class="metric-title">
+                                <span>MAR (Mouth)</span>
+                                <i class="fa-regular fa-face-laugh"></i>
+                            </div>
+                            <div class="metric-value-container">
+                                <span id="mar-value" class="metric-value">0.00</span>
+                                <div class="progress-bar-bg">
+                                    <div id="mar-progress" class="progress-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="metric-status" id="mar-status">Mouth Closed</div>
+                        </div>
+
+                        <!-- Head Offset -->
+                        <div class="metric-card" id="head-pose-card">
+                            <div class="metric-title">
+                                <span>Head Pose</span>
+                                <i class="fa-solid fa-arrows-up-down-left-right"></i>
+                            </div>
+                            <div class="metric-values">
+                                <span class="sub-val">X: <strong id="head-x-val">0</strong></span>
+                                <span class="sub-val">Y: <strong id="head-y-val">0</strong></span>
+                            </div>
+                            <div class="metric-status" id="head-status">Centered</div>
+                        </div>
+
+                        <!-- Hand Proximity -->
+                        <div class="metric-card" id="hand-dist-card">
+                            <div class="metric-title">
+                                <span>Hand Dist</span>
+                                <i class="fa-solid fa-hand"></i>
+                            </div>
+                            <div class="metric-value-container">
+                                <span id="hand-dist-value" class="metric-value">N/A</span>
+                                <div class="progress-bar-bg">
+                                    <div id="hand-dist-progress" class="progress-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="metric-status" id="hand-status">No Distractions</div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="panel-header second-header">
+                    <i class="fa-solid fa-list-ul"></i>
+                    <h2>Activity Log</h2>
+                    <button id="clear-logs-btn" class="btn btn-icon" title="Clear Logs">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+                <div class="logs-panel-content">
+                    <div id="logs-container" class="logs-container">
+                        <div class="log-entry system-message">
+                            <span class="log-time">[System]</span>
+                            <span class="log-text">GuardianEye system initialized. Waiting for webcam stream...</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </div>
+
+    <!-- Script Entry Point -->
+    <script src="app.js" type="module"></script>
+</body>
+</html>
